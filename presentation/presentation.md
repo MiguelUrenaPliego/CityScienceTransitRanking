@@ -305,7 +305,18 @@ $$
 ---
 <!-- _class: full -->
 
-<iframe src="https://cstransitlos.media.mit.edu/csnetwork/"></iframe>
+<iframe id="live" data-src="https://cstransitlos.media.mit.edu/csnetwork/"></iframe>
+<script>
+(function () {
+  var f = document.getElementById("live"), svg = f.closest("svg") || f.closest("section"), t = null;
+  function sync() {
+    var on = svg.classList.contains("bespoke-marp-active");
+    if (on && !f.getAttribute("src") && !t) t = setTimeout(function () { t = null; f.setAttribute("src", f.dataset.src); }, 400);
+    if (!on) { if (t) { clearTimeout(t); t = null; } if (f.getAttribute("src")) f.removeAttribute("src"); }
+  }
+  setInterval(sync, 300); sync();
+})();
+</script>
 
 <div class="nav">
 <button title="Previous slide" onclick="var n=parseInt(location.hash.slice(1))||1; location.hash='#'+Math.max(1,n-1)">‹</button>
