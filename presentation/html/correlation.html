@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Correlation</title>
+<link rel="stylesheet" href="common.css">
+<style>
+ #wrap{display:flex;gap:12px;min-height:0}
+ #list{flex:1;overflow-y:scroll;scrollbar-width:none}
+ .row{display:grid;grid-template-columns:330px 1fr 70px;gap:10px;align-items:center;padding:4px 6px;border-bottom:1px solid #1d2023;font-size:16px}
+ .row .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .track{position:relative;height:16px}
+ .fill{position:absolute;top:0;height:16px;border-radius:3px}
+ .mid{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#555}
+ #sl{writing-mode:vertical-lr;direction:ltr;width:26px;height:100%;accent-color:var(--acc)}
+ .kpi{display:flex;gap:26px;font-size:15px;color:var(--mut)} .kpi b{color:#fff;font-size:22px}
+</style></head><body>
+<div class="bar"><label>Scoring <select id="sc"></select></label><label>City <select id="city"></select></label>
+ <div class="kpi" id="kpi"></div></div>
+<div class="row" style="color:var(--mut);font-size:13px"><span>census variable</span><span></span><span style="text-align:right">R² gain</span></div>
+<div id="wrap" class="grow"><div id="list"></div><input type="range" id="sl" min="0" max="1000" value="0"></div>
+<script src="data/stats_slim.js"></script><script src="common.js"></script>
+<script>
+fillSelect("sc", SCORINGS, params.get("scoring") || "Fit", draw);
+fillSelect("city", CITY_ORDER.map((c) => [c, nm(c)]), params.get("city") || "boston", draw);
+const pretty = (s) => s.replace(/_/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
+function draw() {
+  const C = S.correlation[$("sc").value][$("city").value];
+  $("kpi").innerHTML = `<span>density <b>${fmt(C.r2_density, 2)}</b></span><span>+ census <b>${fmt(C.r2_top, 2)}</b></span><span>+ local effects <b>${fmt(C.r2_top_local, 2)}</b></span>`;
+  const vars = C.variables.slice().sort((a, b) => Math.abs(b.influence || 0) - Math.abs(a.influence || 0)), mx = Math.max(1, ...vars.map((v) => Math.abs(v.influence || 0)));
+  $("list").innerHTML = vars.map((v) => { const w = 50 * Math.min(1, Math.abs(v.influence || 0) / mx), pos = (v.influence || 0) >= 0, info = (S.columns[v.name] || {}).info || "";
+    return `<div class="row" title="${v.name}${info ? " — " + info : ""}"><span class="n">${pretty(v.name)}</span>
+      <div class="track"><div class="mid"></div><div class="fill" style="${pos ? "left:50%" : "right:50%"};width:${w}%;background:${pos ? "#3ddc97" : "#ff6b6b"}"></div></div>
+      <span style="text-align:right;color:var(--mut)">${fmt(v.gain, 3)}</span></div>`; }).join("");
+  $("list").scrollTop = 0; $("sl").value = 0;
+}
+const L = $("list"), SL = $("sl");
+SL.addEventListener("input", () => { L.scrollTop = SL.value / 1000 * (L.scrollHeight - L.clientHeight); });
+L.addEventListener("scroll", () => { const m = L.scrollHeight - L.clientHeight; SL.value = m ? L.scrollTop / m * 1000 : 0; });
+draw();
+</script></body></html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Scenarios</title>
+<link rel="stylesheet" href="common.css">
+<style>
+ #pop{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:9}
+ #pop.on{display:flex}
+ #card{background:#15171a;border:1px solid #555;border-radius:14px;padding:22px 30px;min-width:520px;max-width:760px;position:relative}
+ #card h2{margin:0 0 12px;font-size:24px}
+ #card .x{position:absolute;top:8px;right:14px;font-size:26px;cursor:pointer;color:var(--mut);background:none;border:0}
+ #card .big{font-size:44px;text-align:center;padding:18px 0}
+ #card table{font-size:17px}
+ td.d{color:var(--mut);font-size:13px}
+ tbody tr:hover{background:#111}
+</style></head><body>
+<div class="bar">
+ <label>Scoring <select id="sc"></select></label>
+ <label>Scenario <select id="scn"></select></label>
+ <label>Money <select id="money"></select></label>
+ <label>Per <select id="per"></select></label>
+ <span class="small" id="unit"></span></div>
+<div class="grow" style="overflow:auto"><table><thead><tr><th>City</th><th>Base level of service</th><th>Base transit share</th>
+ <th>Level of service</th><th>Transit share</th><th id="inv">Investment</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div id="pop"><div id="card"><button class="x" id="close">×</button><h2 id="ph"></h2><div id="pb"></div></div></div>
+<script src="data/stats_slim.js"></script><script src="common.js"></script>
+<script>
+const SCN = {base: ["Base", "base"], dial: ["Headway × 0.5", "dial_x0.5"], goal: ["Level of service goal", "goal_classes"], share: ["Transit share goal", "share_classes"]};
+const MONEY = {real: ["Real", "real", "USD"], price: ["Price adjusted", "price", "USD (PPP)"], income: ["Income adjusted", "income", "mean annual incomes"]};
+// UN Degree of Urbanisation classes: goals come from the report (section 6). Densities = approximate UN thresholds (people/km²), NOT from stats.json.
+const CLASSES = [["Rural cluster", "≥ 300", 15, 5], ["Suburban", "≥ 300 (low built-up)", 30, 7], ["Semi-dense cluster", "≥ 300 (≥ 5,000 inh.)", 45, 10],
+  ["Dense cluster", "≥ 1,500 (≥ 5,000 inh.)", 55, 14], ["Urban centre", "≥ 1,500 (≥ 50,000 inh.)", 65, 18]];
+fillSelect("sc", SCORINGS, params.get("scoring") || "Fit", draw);
+fillSelect("scn", Object.entries(SCN).map(([k, v]) => [k, v[0]]), params.get("scn") || "base", () => { draw(); popup(); });
+fillSelect("money", Object.entries(MONEY).map(([k, v]) => [k, v[0]]), "real", draw);
+fillSelect("per", [["1000", "1000 people"], ["abs", "Absolute value"]], "1000", draw);
+const lv = Object.fromEntries(S.levels.metro.map((r) => [r.id, r]));
+function draw() {
+  const sk = $("scn").value, mk = MONEY[$("money").value][1], per = $("per").value;
+  $("unit").textContent = "Investment in " + MONEY[$("money").value][2] + (per === "1000" ? " per 1000 people" : " (total)");
+  const order = rankRows("metro", $("sc").value).map((r) => ({city: r.city, mean_los: r.los}));
+  $("tb").innerHTML = order.map((o, i) => {
+    const sc = S.scenarios[o.city][scKey($("sc").value)], b = sc.base.areas.metro, x = sc[SCN[sk][1]];
+    const a = x && x.areas && !x.timed_out ? x.areas.metro : null, r = lv[o.city];
+    const dl = a ? a.los_change : null, ds = a ? a.share_change : null;
+    let inv = a && x.cost_usd != null ? x.cost_usd / 1e6 * r.mf[mk] : null;      // cost_usd -> million USD -> chosen money
+    if (inv != null && per === "1000") inv = inv / r.w_population * 1000;
+    return `<tr><td>${i + 1}. ${nm(o.city)}</td><td>${fmt(b.los, 1)}</td><td>${pct(b.share, 1)}</td>
+      <td>${a ? fmt(a.los, 1) : "–"} ${a ? `<span class="${dl > 0.0005 ? "pos" : "small"}">(+${fmt(dl, 1)})</span>` : ""}</td>
+      <td>${a && a.share != null ? pct(a.share, 1) : "–"} ${a && ds != null ? `<span class="${ds > 0.0005 ? "pos" : "small"}">(+${fmt(100 * ds, 1)} pp)</span>` : ""}</td>
+      <td>${sk === "base" || !inv ? "–" : si(inv)}</td></tr>`; }).join("");
+}
+function popup() {
+  const sk = $("scn").value; $("ph").textContent = SCN[sk][0];
+  if (sk === "base") $("pb").innerHTML = `<div class="big">Today's service</div>`;
+  else if (sk === "dial") $("pb").innerHTML = `<div class="big">Double the transit offer<br><b>headway × 0.5</b></div>`;
+  else { const g = sk === "goal"; $("pb").innerHTML = `<table><thead><tr><th>Urban class</th><th>Population density (people/km²)</th><th>${g ? "Level of service goal" : "Transit share goal"}</th></tr></thead><tbody>` +
+    CLASSES.map((c) => `<tr><td>${c[0]}</td><td class="d">${c[1]}</td><td><b>${g ? c[2] : c[3] + "%"}</b></td></tr>`).join("") +
+    `<tr><td>Low-density rural</td><td class="d">&lt; 300</td><td class="d">no goal</td></tr></tbody></table>`; }
+  $("pop").classList.add("on");
+}
+$("close").onclick = () => $("pop").classList.remove("on");
+$("pop").onclick = (e) => { if (e.target.id === "pop") $("pop").classList.remove("on"); };
+addEventListener("keydown", (e) => { if (e.key === "Escape") $("pop").classList.remove("on"); });
+draw();
+</script></body></html>

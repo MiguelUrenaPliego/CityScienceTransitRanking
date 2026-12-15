@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Potential</title>
+<link rel="stylesheet" href="common.css"><script src="lib/plotly.min.js"></script></head><body>
+<div class="bar"><label>Scoring <select id="sc"></select></label><label>City <select id="city"></select></label></div>
+<div id="plot" class="grow"></div>
+<script src="data/stats_slim.js"></script><script src="common.js"></script>
+<script>
+fillSelect("sc", SCORINGS, params.get("scoring") || "Fit", draw);
+fillSelect("city", CITY_ORDER.map((c) => [c, nm(c)]), params.get("city") || "boston", draw);
+function draw() {
+  const c = $("city").value, P = S.potential[$("sc").value][c], k = P.curve;
+  const sd = (i) => Array.isArray(k.sd) ? k.sd[i] : k.sd;
+  const dens = k.x.map(Math.exp), up = (m) => k.y.map((y, i) => y + m * sd(i)), dn = (m) => k.y.map((y, i) => Math.max(0, y - m * sd(i)));
+  const tr = [];
+  const Dt = S.potential_dots[$("sc").value][c];
+  if (Dt) [[0, "Neither", "#4a4e54"], [1, "More transit", "#ff9f40"], [2, "More housing", "#b388ff"]].forEach(([f, name, col]) => {
+    const ix = Dt.flag.map((x, i) => x === f ? i : -1).filter((i) => i >= 0);
+    tr.push({x: ix.map((i) => Math.exp(Dt.lnd[i])), y: ix.map((i) => Dt.los[i]), mode: "markers", name, hoverinfo: "skip",
+      marker: {color: col, opacity: f ? 0.85 : 0.45, size: ix.map((i) => 3 + Math.min(9, Math.sqrt(Dt.pop[i]) / 8))}}); });
+  tr.push(...[
+    {x: dens, y: up(2), mode: "lines", line: {width: 0}, hoverinfo: "skip", showlegend: false},
+    {x: dens, y: dn(2), mode: "lines", line: {width: 0}, fill: "tonexty", fillcolor: "rgba(30,144,255,.16)", name: "± 2 sd", hoverinfo: "skip"},
+    {x: dens, y: up(1), mode: "lines", line: {width: 0}, hoverinfo: "skip", showlegend: false},
+    {x: dens, y: dn(1), mode: "lines", line: {width: 0}, fill: "tonexty", fillcolor: "rgba(30,144,255,.32)", name: "± 1 sd", hoverinfo: "skip"},
+    {x: dens, y: k.y, mode: "lines", line: {color: "#1e90ff", width: 5}, name: "typical level of service",
+      hovertemplate: "%{x:,.0f} people/km²: LOS %{y:.1f}<extra></extra>"}]);
+  Plotly.react("plot", tr, layout({xaxis: {title: "Density", type: "log", range: [Math.log10(Math.min(...dens) * 0.8), Math.log10(Math.max(...dens) * 1.25)], tickvals: [100, 300, 1000, 3000, 10000, 30000], ticktext: ["100", "300", "1k", "3k", "10k", "30k"]}, yaxis: {title: "LOS", rangemode: "tozero"},
+    margin: {t: 10, r: 20, l: 50, b: 40}, legend: {orientation: "h", y: 1.07, x: 1, xanchor: "right"}}), {displayModeBar: false, responsive: true});
+}
+draw();
+</script></body></html>

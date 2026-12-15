@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Ranking</title>
+<link rel="stylesheet" href="common.css"><script src="lib/plotly.min.js"></script></head><body>
+<div class="bar"><label>Area <select id="area"></select></label><label>Scoring <select id="sc"></select></label><span class="small" id="note"></span></div>
+<div id="plot" class="grow"></div>
+<script src="data/stats_slim.js"></script><script src="common.js"></script>
+<script>
+// ?hide=3 hides the 3 best cities (the "bottom" slides), hide=0 shows all.  Ranked by Fit level of service.
+const HIDE = +(params.get("hide") || 0);
+fillSelect("area", AREAS, params.get("area") || "metro", draw);
+fillSelect("sc", SCORINGS, params.get("scoring") || "Fit", draw);
+function draw() {
+  const area = $("area").value;
+  const all = rankRows(area, $("sc").value).map((r) => ({city: r.city, mean_los: r.los}));
+  const rows = all.map((r, i) => ({...r, rank: i + 1, share: S.published[r.city][area]})).slice(HIDE).reverse();   // best at top
+  
+  const y = rows.map((r) => `${r.rank}. ${nm(r.city)}`);
+  Plotly.react("plot", [
+    {type: "bar", orientation: "h", x: rows.map((r) => r.mean_los), y, xaxis: "x", yaxis: "y", marker: {color: "#1e90ff"},
+      text: rows.map((r) => fmt(r.mean_los, 1)), textposition: "outside", textfont: {size: 16}, hovertemplate: "%{y}: LOS %{x:.1f}<extra></extra>"},
+    {type: "bar", orientation: "h", x: rows.map((r) => 100 * r.share), y, xaxis: "x2", yaxis: "y", marker: {color: "#ff9f40"},
+      text: rows.map((r) => pct(r.share, 1)), textposition: "outside", textfont: {size: 16}, hovertemplate: "%{y}: share %{x:.1f}%<extra></extra>"}],
+    layout({showlegend: false, bargap: 0.35,
+      margin: {t: 34, r: 30, l: 170, b: 30},
+      xaxis: {domain: [0, 0.47], range: [0, Math.max(...rows.map((r) => r.mean_los)) * 1.2], title: "", showgrid: false, showticklabels: false},
+      xaxis2: {domain: [0.55, 1], range: [0, 60], showgrid: false, showticklabels: false},
+      yaxis: {automargin: true, tickfont: {size: 18}},
+      annotations: [{text: "<b>Level of service</b>", x: 0.235, y: 1.06, xref: "paper", yref: "paper", showarrow: false, font: {size: 18, color: "#1e90ff"}},
+                    {text: "<b>Transit share</b>", x: 0.775, y: 1.06, xref: "paper", yref: "paper", showarrow: false, font: {size: 18, color: "#ff9f40"}}]}),
+    {displayModeBar: false, responsive: true});
+}
+draw();
+</script></body></html>

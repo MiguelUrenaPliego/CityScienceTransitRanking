@@ -1,0 +1,18 @@
+/* Shared look of every interactive slide (dark, minimal, same as the Marp theme) */
+:root{--bg:#000;--fg:#fff;--mut:#9aa0a6;--line:#2a2d31;--acc:#1e90ff;--acc2:#ff9f40;--good:#3ddc97;--bad:#ff6b6b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:Helvetica,Arial,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column;padding:6px 10px}
+.bar{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:6px;font-size:15px}
+.bar label{color:var(--mut);display:flex;gap:8px;align-items:center}
+select{background:#111;color:var(--fg);border:1px solid #444;border-radius:8px;padding:6px 10px;font-size:15px;font-family:inherit}
+select:focus{outline:2px solid var(--acc)}
+input[type=range]{accent-color:var(--acc);width:200px}
+.grow{flex:1;min-height:0}
+.val{font-variant-numeric:tabular-nums;min-width:48px;display:inline-block;text-align:right;color:var(--fg);font-weight:600}
+.small{color:var(--mut);font-size:12px}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:17px}
+th{color:var(--mut);font-weight:400;text-align:right;padding:6px 10px;border-bottom:1px solid #444;font-size:14px}
+td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}

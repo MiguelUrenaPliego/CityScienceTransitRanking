@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Propensity</title>
+<link rel="stylesheet" href="common.css"><script src="lib/plotly.min.js"></script></head><body>
+<div class="bar"><label>Scoring <select id="sc"></select></label><label>Same service: level of service = <input type="range" id="ref" min="0" max="100" step="1" value="30"><span class="val" id="rv">30</span></label>
+</div>
+<div id="plot" class="grow"></div>
+<script src="data/stats_slim.js"></script><script src="common.js"></script>
+<script>
+const share = (s, m) => Math.max(m.base, s <= 0 ? 0 : Math.min(0.999, m.ceiling * Math.pow(s, m.shape) / (Math.pow(s, m.shape) + Math.pow(m.half, m.shape))));
+fillSelect("sc", SCORINGS, params.get("scoring") || "Fit", () => { $("ref").value = $("sc").value === "Fit" ? 30 : 70; draw(); });
+$("ref").value = $("sc").value === "Fit" ? 30 : 70;
+$("ref").addEventListener("input", draw);
+function draw() {
+  const ref = +$("ref").value; $("rv").textContent = ref;
+  const order = rankRows("metro", $("sc").value).map((r) => ({city: r.city, mean_los: r.los}));
+  const rows = order.map((o, i) => ({rank: i + 1, c: o.city, los: o.mean_los, sh: S.published[o.city].metro, pr: share(ref / 100, shareMap(o.city, $("sc").value))})).reverse();
+  const y = rows.map((r) => `${r.rank}. ${nm(r.c)}`);
+  const bar = (x, xa, col, txt) => ({type: "bar", orientation: "h", x, y, xaxis: xa, marker: {color: col}, text: txt, textposition: "outside", textfont: {size: 15}, cliponaxis: false, hoverinfo: "skip"});
+  const hd = (t, x, c) => ({text: `<b>${t}</b>`, x, y: 1.06, xref: "paper", yref: "paper", showarrow: false, font: {size: 17, color: c}});
+  Plotly.react("plot", [bar(rows.map((r) => r.los), "x", "#1e90ff", rows.map((r) => fmt(r.los, 1))),
+    bar(rows.map((r) => 100 * r.sh), "x2", "#ff9f40", rows.map((r) => pct(r.sh, 1))),
+    bar(rows.map((r) => 100 * r.pr), "x3", "#b388ff", rows.map((r) => pct(r.pr, 1)))],
+    layout({showlegend: false, bargap: 0.35, margin: {t: 34, r: 30, l: 170, b: 10}, yaxis: {automargin: true, tickfont: {size: 18}},
+      xaxis: {domain: [0, 0.28], range: [0, Math.max(...rows.map((r) => r.los)) * 1.2], showgrid: false, showticklabels: false},
+      xaxis2: {domain: [0.36, 0.64], range: [0, 60], showgrid: false, showticklabels: false},
+      xaxis3: {domain: [0.72, 1], range: [0, 100], showgrid: false, showticklabels: false},
+      annotations: [hd("Level of service", 0.14, "#1e90ff"), hd("Transit share", 0.5, "#ff9f40"), hd("Propensity", 0.86, "#b388ff")]}), {displayModeBar: false, responsive: true});
+}
+draw();
+</script></body></html>

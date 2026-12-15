@@ -1,0 +1,5 @@
+{
+  "markdown.marp.themes": ["./presentation/themes/themes.css"],
+  "markdown.marp.html": "all",
+  "markdown.marp.enableHtml": true
+}

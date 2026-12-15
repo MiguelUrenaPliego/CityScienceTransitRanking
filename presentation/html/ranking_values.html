@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Ranking with values</title>
+<link rel="stylesheet" href="common.css"><script src="lib/plotly.min.js"></script></head><body>
+<div class="bar">
+ <label>Scoring <select id="sc"></select></label>
+ <label>Offer <select id="offer"></select></label>
+ <label>Money <select id="money"></select></label>
+ <label>Per <select id="per"></select></label>
+ <span class="small" id="unit"></span></div>
+<div id="plot" class="grow"></div>
+<script src="data/stats_slim.js"></script><script src="common.js"></script>
+<script>
+// Ranked by Fit level of service (metro area). Values are in million USD (PPP) in the data; mf = factor per million.
+const OFFER = {value: ["Value of the network", "o_value"], operating: ["Operating costs (per year)", "o_annual"], investment: ["Investment (maintenance, per year)", "o_maint"]};
+const MONEY = {real: ["Real", "real", "USD"], price: ["Price adjusted", "price", "USD (PPP)"], income: ["Income adjusted", "income", "mean annual incomes"]};
+fillSelect("sc", SCORINGS, params.get("scoring") || "Fit", draw);
+fillSelect("offer", Object.entries(OFFER).map(([k, v]) => [k, v[0]]), "value", draw);
+fillSelect("money", Object.entries(MONEY).map(([k, v]) => [k, v[0]]), "real", draw);
+fillSelect("per", [["1000", "1000 people"], ["abs", "Absolute value"]], "1000", draw);
+const lv = Object.fromEntries(S.levels.metro.map((r) => [r.id, r]));
+function draw() {
+  const [, field] = OFFER[$("offer").value], [, mk, unit] = MONEY[$("money").value], per = $("per").value;
+  const order = rankRows("metro", $("sc").value).map((r) => ({city: r.city, mean_los: r.los}));
+  const rows = order.map((o, i) => { const r = lv[o.city];
+    let v = r[field] * r.mf[mk]; if (per === "1000") v = v / r.w_population * 1000;
+    return {rank: i + 1, city: o.city, los: o.mean_los, v}; });
+  $("unit").textContent = unit + (per === "1000" ? " per 1000 people" : " (total)") + (field === "o_value" ? "" : " · per year");
+  const rv = rows.slice().reverse(), y = rv.map((r) => `${r.rank}. ${nm(r.city)}`);
+  Plotly.react("plot", [
+    {type: "bar", orientation: "h", x: rv.map((r) => r.los), y, xaxis: "x", marker: {color: "#1e90ff"}, text: rv.map((r) => fmt(r.los, 1)), textposition: "outside",
+      hovertemplate: "%{y}: LOS %{x:.1f}<extra></extra>"},
+    {type: "bar", orientation: "h", x: rv.map((r) => r.v), y, xaxis: "x2", marker: {color: "#3ddc97"}, text: rv.map((r) => si(r.v)), textposition: "outside",
+      textfont: {size: 15}, hovertemplate: "%{y}: %{text}<extra></extra>", cliponaxis: false}],
+    layout({showlegend: false, bargap: 0.35, margin: {t: 34, r: 40, l: 170, b: 20},
+      xaxis: {domain: [0, 0.34], range: [0, Math.max(...rv.map((r) => r.los)) * 1.2], showgrid: false, showticklabels: false},
+      xaxis2: {domain: [0.42, 1], range: [0, Math.max(...rv.map((r) => r.v)) * 1.18], showgrid: false, showticklabels: false},
+      yaxis: {automargin: true, tickfont: {size: 18}},
+      annotations: [{text: "<b>Level of service</b>", x: 0.17, y: 1.06, xref: "paper", yref: "paper", showarrow: false, font: {size: 17, color: "#1e90ff"}},
+        {text: `<b>${OFFER[$("offer").value][0]}</b>`, x: 0.71, y: 1.06, xref: "paper", yref: "paper", showarrow: false, font: {size: 17, color: "#3ddc97"}}]}),
+    {displayModeBar: false, responsive: true});
+}
+draw();
+</script></body></html>

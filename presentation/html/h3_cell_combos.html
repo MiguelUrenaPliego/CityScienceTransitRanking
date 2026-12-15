@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>What we store</title>
+<link rel="stylesheet" href="common.css">
+<style>body{padding:0}svg{width:100%;height:100%}text{fill:#fff;font-family:Helvetica,Arial,"Noto Color Emoji",sans-serif}.mut{fill:#9aa0a6}</style></head><body>
+<svg id="svg" viewBox="0 0 1100 520" preserveAspectRatio="xMidYMid meet"></svg>
+<script>
+const ICON = {bus: "🚌", tram: "🚊", rail: "🚆"}, COL = {bus: "#ff9f40", tram: "#b388ff", rail: "#1e90ff"};
+const ST = [
+  {d: 120, P: [["rail", 6, 35], ["bus", 8, 14]]},
+  {d: 350, P: [["bus", 5, 18], ["bus", 12, 22], ["tram", 9, 20]]},
+  {d: 800, P: [["rail", 4, 45], ["bus", 15, 16]]}];
+const hex = (cx, cy, r) => Array.from({length: 6}, (_, k) => [cx + r * Math.cos(Math.PI / 3 * k + Math.PI / 6), cy + r * Math.sin(Math.PI / 3 * k + Math.PI / 6)].join(",")).join(" ");
+const pin = (x, y, c, k = 1) => `<g transform="translate(${x},${y}) scale(${k})"><rect x="-3" y="0" width="6" height="34" fill="#9aa0a6"/><rect x="-19" y="-30" width="38" height="38" rx="8" fill="#1e5fd6" stroke="#fff" stroke-width="2.5"/><text x="0" y="-3" font-size="24" text-anchor="middle">🚌</text></g>`;
+// cluster of H3 hexagons, the middle one is the cell
+const hexes = (cx, cy, r) => { let o = ""; const w = Math.sqrt(3) * r;
+  [[0,0],[1,0],[-1,0],[.5,1.5],[-.5,1.5],[.5,-1.5],[-.5,-1.5]].forEach(([i,j], n) => { const x = cx + i * w, y = cy + j * r;
+    o += `<polygon points="${hex(x, y, r - 1.5)}" fill="${n ? "#1e90ff14" : "#1e90ff55"}" stroke="#1e90ff" stroke-width="${n ? 1.5 : 3.5}"/>`; });
+  return o + `<text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="17" font-weight="700">H3</text>`; };
+let o = "";
+// BIG: what we store per stop (up to 20 profiles)
+o += pin(80, 100, "", 2.2);
+const PR = [["rail",4,45],["rail",6,35],["rail",10,30],["tram",9,20],["tram",15,18],["bus",5,18],["bus",8,14],["bus",12,22],["bus",15,16],["bus",20,15],["bus",30,17]];
+PR.forEach(([m, h, v], k) => { const col = k % 3, row = Math.floor(k / 3), x = 170 + col * 300, y = 20 + row * 72;
+  o += `<rect x="${x}" y="${y}" width="285" height="58" rx="29" fill="#15171a" stroke="${COL[m]}" stroke-width="2.5"/>
+    <text x="${x + 32}" y="${y + 39}" font-size="30" text-anchor="middle">${ICON[m]}</text>
+    <text x="${x + 62}" y="${y + 36}" font-size="19">⏱ ${h} min</text><text x="${x + 160}" y="${y + 36}" font-size="19">⚡ ${v} km/h</text>`; });
+o += `<text x="${170 + 2 * 300 + 140}" y="${20 + 3 * 72 + 38}" font-size="30" class="mut" text-anchor="middle">… ≤ 20</text>`;
+// small: per cell = distance to each stop
+const Y = 390;
+o += `<line x1="0" y1="${Y - 30}" x2="1100" y2="${Y - 30}" stroke="#333"/>`;
+o += hexes(90, Y + 55, 26);
+[120, 350, 800].forEach((d, i) => { const x = 260 + i * 200;
+  o += pin(x, Y + 45, "", 0.9);
+  o += `<text x="${x + 28}" y="${Y + 62}" font-size="19" class="mut">🚶 ${d} m</text>`; });
+o += `<text x="${260 + 3 * 200}" y="${Y + 62}" font-size="26" class="mut">… ≤ 15</text>`;
+document.getElementById("svg").innerHTML = o;
+</script></body></html>

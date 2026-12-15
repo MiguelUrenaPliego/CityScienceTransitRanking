@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Level of service to transit share</title>
+<link rel="stylesheet" href="common.css"><script src="lib/plotly.min.js"></script></head><body>
+<div class="bar"><label>Scoring <select id="sc"></select></label><label>City <select id="city"></select></label><span class="small" id="note"></span></div>
+<div id="plot" class="grow"></div>
+<script src="data/stats_slim.js"></script><script src="common.js"></script>
+<script>
+const cities = CITY_ORDER.filter((c) => S.share_mapping[c] && S.share_mapping[c].fit);
+fillSelect("sc", SCORINGS, params.get("scoring") || "Fit", draw);
+fillSelect("city", [["__all", "All cities"], ...cities.map((c) => [c, nm(c)])], params.get("city") || "__all", draw);
+const share = (s, m) => Math.max(m.base, s <= 0 ? 0 : Math.min(0.999, m.ceiling * Math.pow(s, m.shape) / (Math.pow(s, m.shape) + Math.pow(m.half, m.shape))));   // max(base, formula)
+function draw() {
+  const sel = $("city").value, xs = Array.from({length: 101}, (_, i) => i);
+  const tr = [];
+  for (const c of cities) {
+    const m = shareMap(c, $("sc").value), on = sel === "__all" || sel === c;
+    tr.push({x: xs, y: xs.map((x) => 100 * share(x / 100, m)), mode: "lines", name: nm(c),
+      line: {width: sel === c ? 6 : 2.5, color: sel === c ? "#1e90ff" : (sel === "__all" ? undefined : "#333")},
+      opacity: on ? 1 : 0.5, hovertemplate: nm(c) + ": %{y:.1f}%<extra></extra>"});
+  }
+  const m = sel === "__all" ? null : shareMap(sel, $("sc").value);
+  $("note").textContent = m ? `ceiling ${fmt(m.ceiling, 2)} · half-way score ${fmt(m.half * 100, 0)} · steepness ${fmt(m.shape, 2)}` : "";
+  Plotly.react("plot", tr, layout({xaxis: {title: "LOS", range: [0, 100]}, yaxis: {title: "Share (%)", range: [0, 100]},
+    colorway: ["#1e90ff","#ff9f40","#3ddc97","#ff6b6b","#b388ff","#f4d35e","#4dd0e1","#f48fb1","#aed581","#ffffff","#a1887f"],
+    margin: {t: 10, r: 10, l: 55, b: 50}, showlegend: sel === "__all", legend: {font: {size: 11}}}), {displayModeBar: false, responsive: true});
+}
+draw();
+</script></body></html>

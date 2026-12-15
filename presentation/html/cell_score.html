@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Score of a cell</title>
+<link rel="stylesheet" href="common.css">
+<style>body{padding:0}svg{width:100%;height:100%}text{fill:#fff;font-family:Helvetica,Arial,"Noto Color Emoji",sans-serif}.mut{fill:#9aa0a6}</style></head><body>
+<svg id="svg" viewBox="0 0 1100 500" preserveAspectRatio="xMidYMid meet"></svg>
+<script src="data/stats_slim.js"></script><script src="common.js"></script>
+<script>
+// every (station, profile) pair of one illustrative cell, scored with the FITTED functions; the cell takes the max
+const FP = S.fit_parameters, E = [FP.headway.e1, FP.headway.e2, FP.headway.e3], MODE = {bus: FP.mode.bus, tram: FP.mode.tram, rail: 1}, WK = {bus: 1.52, tram: 1.42, rail: 1};
+const H = (h) => { let y = 1; for (const [lo, hi, e] of [[5.48, 15, E[0]], [15, 40, E[1]], [40, 1e9, E[2]]]) y *= Math.pow(Math.min(Math.max(h, lo), hi) / lo, -e); return y; };
+const V = (v) => Math.pow(Math.min(v, 100) / 28.717, FP.speed.b);
+const D = (d, m) => { const x = d / WK[m]; return x <= 114.8 ? 1 : Math.exp(-(x - 114.8) / FP.walk.scale); };
+const los = (m, h, v, d) => 100 * Math.min(1, Math.log(1 + MODE[m] * H(h) * V(v) * D(d, m) / 0.8047) / 0.8077);
+const ICON = {bus: "🚌", tram: "🚊", rail: "🚆"}, COL = {bus: "#ff9f40", tram: "#b388ff", rail: "#1e90ff"};
+const ST = [{d: 120, P: [["rail", 6, 35], ["bus", 8, 14], ["bus", 20, 15]]}, {d: 350, P: [["bus", 5, 18], ["bus", 12, 22], ["tram", 9, 20]]}, {d: 800, P: [["rail", 4, 45], ["bus", 15, 16]]}, {d: 1100, P: [["bus", 10, 20], ["bus", 25, 18]]}];
+const rows = []; ST.forEach((s, si) => s.P.forEach(([m, h, v]) => rows.push({si, m, h, v, d: s.d, sc: los(m, h, v, s.d)})));
+const mx = Math.max(...rows.map((r) => r.sc)), bi = rows.findIndex((r) => r.sc === mx);
+const RH = 44, Y0 = 14, XP = 120, XB = 365, W = 330, hexX = 940, hexY = 250;
+const hex = (cx, cy, r) => Array.from({length: 6}, (_, k) => [cx + r * Math.cos(Math.PI / 3 * k + Math.PI / 6), cy + r * Math.sin(Math.PI / 3 * k + Math.PI / 6)].join(",")).join(" ");
+const sign = (x, y) => `<g transform="translate(${x},${y})"><rect x="-2" y="0" width="4" height="16" fill="#9aa0a6"/><rect x="-14" y="-24" width="28" height="28" rx="6" fill="#1e5fd6" stroke="#fff" stroke-width="2"/><text x="0" y="-5" font-size="17" text-anchor="middle">🚌</text></g>`;
+let o = "", i0 = 0;
+ST.forEach((st, si) => {
+  const n = st.P.length, ytop = Y0 + i0 * RH, ybot = ytop + n * RH - 8;
+  o += `<rect x="0" y="${ytop - 2}" width="720" height="${n * RH - 4}" rx="12" fill="#ffffff08" stroke="#2a2d31"/>`;
+  o += sign(34, (ytop + ybot) / 2 - 4) + `<text x="34" y="${(ytop + ybot) / 2 + 30}" font-size="14" text-anchor="middle" class="mut">🚶 ${st.d} m</text>`;
+  i0 += n; });
+rows.forEach((r, i) => { const y = Y0 + i * RH, best = i === bi, w = W * r.sc / 100;
+  o += `<rect x="${XP - 40}" y="${y + 3}" width="215" height="32" rx="16" fill="#15171a" stroke="${COL[r.m]}" stroke-width="2"/>
+    <text x="${XP - 22}" y="${y + 26}" font-size="20" text-anchor="middle">${ICON[r.m]}</text>
+    <text x="${XP - 4}" y="${y + 25}" font-size="14">⏱ ${r.h} min</text><text x="${XP + 72}" y="${y + 25}" font-size="14">⚡ ${r.v} km/h</text>`;
+  o += `<rect x="${XB}" y="${y + 6}" width="${w}" height="26" rx="6" fill="${best ? "#3ddc97" : COL[r.m] + "88"}"/>`;
+  o += `<text x="${XB + w + 8}" y="${y + 26}" font-size="17" font-weight="${best ? 700 : 400}" style="fill:${best ? "#3ddc97" : "#fff"}">${fmt(r.sc, 0)}</text>`; });
+const by = Y0 + bi * RH + 19;
+o += `<path d="M ${XB + W * mx / 100 + 50} ${by} C 800 ${by}, 790 ${hexY}, ${hexX - 85} ${hexY}" fill="none" stroke="#3ddc97" stroke-width="3" stroke-dasharray="7 5"/>`;
+o += `<text x="805" y="${(by + hexY) / 2 - 10}" font-size="26" font-weight="700" style="fill:#3ddc97">max</text>`;
+o += `<polygon points="${hex(hexX, hexY, 80)}" fill="#3ddc9722" stroke="#3ddc97" stroke-width="4"/><text x="${hexX}" y="${hexY + 14}" text-anchor="middle" font-size="44" font-weight="700" style="fill:#3ddc97">${fmt(mx, 0)}</text>`;
+$("svg").innerHTML = o;
+</script></body></html>

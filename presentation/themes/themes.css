@@ -1,0 +1,315 @@
+/* @theme default_theme */
+@import "./config.css";
+
+/* =========================================================
+   0. GLOBAL SAFETY & BASE LAYOUT
+   ========================================================= */
+section {
+    position: absolute;
+    box-sizing: border-box;
+    overflow: hidden;
+
+    background-color: var(--dark-bg);
+    color: var(--dark-text);
+    font-family: 'Helvetica', Arial, sans-serif;
+
+    padding: 0px 80px 200px 80px;
+
+    display: flex;
+    flex-direction: column;
+
+    /* Theme variables */
+    --text: var(--dark-text);
+    --i-main: var(--l-inst-main-d);
+    --d-main: var(--l-dept-main-d);
+    --i-ico: var(--l-inst-icon-d);
+    --d-ico: var(--l-dept-icon-d);
+    --link-color: var(--link-dark);
+}
+
+section.light {
+    background-color: var(--light-bg) !important;
+    color: var(--light-text) !important;
+    --text: var(--light-text);
+    --i-main: var(--l-inst-main-l);
+    --d-main: var(--l-dept-main-l);
+    --i-ico: var(--l-inst-icon-l);
+    --d-ico: var(--l-dept-icon-l);
+    --link-color: var(--link-light);
+}
+
+/* =========================================================
+   1. MEDIA CLAMP (Footer-safe)
+   ========================================================= */
+section img,
+section iframe,
+section iframe.map-frame {
+    max-width: 100%;
+    max-height: calc(100% - 160px);
+    object-fit: contain;
+    display: block;
+}
+
+/* =========================================================
+   2. NORMAL SLIDES: HEADINGS TOP, BODY CENTERED
+   ========================================================= */
+
+a {
+    color: var(--link-color);
+    text-decoration: none; /* Optional: removes underline */
+    transition: color 0.3s ease; /* Optional: smooth color transition */
+}
+
+a:hover {
+    color: #ff6347; /* Optional: Change hover color */
+    text-decoration: underline; /* Optional: underline on hover */
+}
+
+section:not(.title):not(.last) {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Headings stick to top */
+section:not(.title):not(.last) h1,
+section:not(.title):not(.last) h2,
+section:not(.title):not(.last) h3 {
+    flex-shrink: 0;
+}
+
+/* Body container vertically centered */
+section:not(.title):not(.last) .body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1rem;
+}
+
+/* =========================================================
+   3. NORMAL SLIDE TYPOGRAPHY
+   ========================================================= */
+section:not(.title):not(.last) h1 {
+    font-size: 48pt;
+    margin-bottom: 16px;
+}
+
+section:not(.title):not(.last) h2 {
+    font-size: 36pt;
+    margin-bottom: 14px;
+}
+
+section:not(.title):not(.last) h3 {
+    font-size: 28pt;
+    margin-bottom: 12px;
+}
+
+section:not(.title):not(.last) p,
+section:not(.title):not(.last) li {
+    font-size: 22pt;
+    line-height: 1.4;
+}
+
+/* =========================================================
+   4. TITLE SLIDE
+   ========================================================= */
+section.title {
+    justify-content: flex-start;
+}
+
+section.title::before {
+    content: "";
+    position: absolute;
+    top: 50px;
+    left: 80px;
+    right: 80px;
+    height: 150px;
+    background-image: var(--i-main), var(--d-main);
+    background-repeat: no-repeat, no-repeat;
+    background-position: left center, right center;
+    background-size: auto 120px, auto 120px;
+    z-index: 100;
+}
+
+section.title h1 {
+    margin-top: 220px;
+    font-size: 60pt;
+    text-align: center;
+}
+
+section.title h2 {
+    font-size: 25pt;
+    opacity: 0.8;
+    text-align: center;
+}
+
+section.title h1::before {
+    content: var(--presentation-title);
+}
+
+section.title h2::before {
+    content: var(--presentation-subtitle);
+}
+
+section.title h2::after {
+    content: var(--presenter-name-full);
+    display: block;
+    margin-top: 40px;
+    font-size: 14pt;
+    opacity: 0.8;
+}
+
+/* Hide footer & pagination on title slide */
+section.title footer,
+section.title footer::before,
+section.title footer::after,
+section.title::after {
+    display: none !important;
+}
+
+/* =========================================================
+   5. FOOTER
+   ========================================================= */
+footer {
+    display: block !important;
+    position: absolute;
+    bottom: 40px;
+    left: 80px;
+    right: 80px;
+    height: 80px;
+    border-top: 1px solid var(--text);
+    background: transparent;
+    z-index: 200;
+    color: transparent;
+    pointer-events: none;
+}
+
+footer::before {
+    content: var(--presenter-name);
+    white-space: pre;
+    position: absolute;
+    top: 20%;
+    left: 0;
+    line-height: normal;
+    height: 50px;
+    padding-left: 160px;
+
+    font-size: 10.5pt;
+    color: var(--text);
+
+    background-image: var(--i-ico), var(--d-ico);
+    background-repeat: no-repeat, no-repeat;
+    background-position: 0 center, 80px center;
+    background-size: auto 50px, auto 50px;
+}
+
+footer::after {
+    content: var(--presentation-title-short);
+    position: absolute;
+    top: 20%;
+    right: 80px;
+    max-width: 300px;
+    line-height: normal;
+
+    white-space: pre-line;
+    font-size: 10pt;
+    color: var(--text);
+    text-align: right;
+}
+
+/* =========================================================
+   6. PAGINATION
+   ========================================================= */
+section::after {
+    content: attr(data-marpit-pagination) " / " attr(data-marpit-pagination-total);
+    position: absolute;
+    top: 616px;          /* same baseline as the footer texts (footer top 600px + 20% of 80px) */
+    bottom: auto;
+    right: 0px;
+
+    font-size: 10pt;
+    line-height: normal;
+    font-weight: bold;
+    color: var(--text);
+    z-index: 201;
+    pointer-events: none;
+}
+
+/* =========================================================
+   7. LAST SLIDE
+   ========================================================= */
+section.last {
+    justify-content: flex-start;
+    padding: 60px 80px 80px 80px;
+}
+
+section.last::before {
+    content: "";
+    position: absolute;
+    top: 100px;
+    left: 80px;
+    right: 80px;
+    height: 150px;
+    background-image: var(--i-main), var(--d-main);
+    background-repeat: no-repeat, no-repeat;
+    background-position: left center, right center;
+    background-size: auto 120px, auto 120px;
+    z-index: 100;
+}
+
+section.last h1 {
+    margin-top: 220px;
+    font-size: 60pt;
+    text-align: center;
+}
+
+section.last h2 {
+    font-size: 25pt;
+    opacity: 0.8;
+    text-align: center;
+}
+
+section.last p,
+section.last li {
+    margin-top: auto;
+    text-align: right;
+    font-size: 20pt;
+    opacity: 0.8;
+}
+
+/* Hide footer & pagination on last slide */
+section.last footer,
+section.last footer::before,
+section.last footer::after,
+section.last::after {
+    display: none !important;
+}
+
+/* =========================================================
+   8. EXTRA CLASSES FOR THIS DECK
+   ========================================================= */
+/* app: heading + an interactive iframe that uses most of the slide (footer kept) */
+section.app { padding-bottom: 130px; }
+section.app h1 { font-size: 34pt; margin: 14px 0 6px; }
+section.app iframe { width: 100%; height: 520px; border: 0; max-height: none; }
+
+/* full: the iframe is the whole slide, no header/footer; round buttons bottom-centre */
+section.full { padding: 0 !important; }
+section.full footer, section.full::after { display: none !important; }
+section.full iframe { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; border: 0; }
+section.full .nav { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 999; display: flex; gap: 10px; opacity: .55; transition: opacity .2s; }
+section.full .nav:hover { opacity: 1; }
+section.full .nav button { font: 600 20px Helvetica, Arial, sans-serif; width: 52px; height: 52px; border-radius: 50%; border: 1px solid #888; background: rgba(0,0,0,.85); color: #fff; cursor: pointer; }
+section.full .nav button:hover { background: #1e90ff; }
+
+/* data-source cards */
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: -10px; }
+.card { border: 1px solid #555; border-radius: 12px; padding: 10px 16px; min-height: 150px; }
+.card h3 { font-size: 17pt; margin: 0 0 6px; color: #1e90ff; }
+.card p { font-size: 13pt; margin: 0; opacity: .9; line-height: 1.35; }
+.big-center { flex: 1; display: flex; justify-content: center; align-items: center; text-align: center; }
+section.title-only h1 { margin: auto; font-size: 64pt; text-align: center; }
+section.fit-table table { font-size: 18pt; }
+section.fit-table th, section.fit-table td { padding: 6px 14px; }
+
+.yt { position: absolute; top: 34px; right: 60px; padding: 6px 16px; border: 1px solid #ff4d4d; border-radius: 20px; color: #ff6b6b !important; font-size: 15pt; text-decoration: none; background: #1a0d0d; }

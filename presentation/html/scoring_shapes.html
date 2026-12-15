@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Scoring shapes</title>
+<link rel="stylesheet" href="common.css"><script src="lib/plotly.min.js"></script></head><body>
+<div style="display:flex;gap:18px;flex:1;min-height:0">
+  <div id="plot" style="flex:1;min-width:0"></div>
+  <div id="side" style="width:300px;display:flex;flex-direction:column;gap:14px;justify-content:center;font-size:15px">
+    <label style="color:var(--mut);display:flex;flex-direction:column;gap:6px">Shape <select id="shape"></select></label>
+    
+    <div id="sliders" style="display:flex;flex-direction:column;gap:14px"></div>
+  </div>
+</div>
+<script src="data/stats_slim.js"></script><script src="common.js"></script>
+<script>
+const FP = S.fit_parameters;
+// every shape: x-axis, defaults = the FITTED values, sliders = its parameters
+const SHAPES = {
+  elasticity: {label: "Elasticity  (piecewise power)", used: "used for headway", xt: "Minutes", log: true, x: [1, 120, 400],
+    p: [["h0", "start (min)", 1, 15, 0.1, 5.48], ["e1", "elasticity 5–15 min", 0, 3, 0.01, FP.headway.e1],
+        ["e2", "elasticity 15–40 min", 0, 3, 0.01, FP.headway.e2], ["e3", "elasticity > 40 min", 0, 3, 0.01, FP.headway.e3]],
+    f: (h, q) => { let y = 1; const seg = [[q.h0, 15, q.e1], [15, 40, q.e2], [40, 1e9, q.e3]];
+      for (const [lo, hi, e] of seg) y *= Math.pow(Math.min(Math.max(h, lo), hi) / lo, -e); return y; },
+    tex: "H(h)=\\prod_i \\left(\\mathrm{clip}(h)/h_i\\right)^{-e_i}"},
+  power: {label: "Power", used: "used for speed", xt: "km/h", log: false, x: [0, 100, 300],
+    p: [["v0", "reference speed (km/h)", 5, 60, 0.1, 28.7], ["b", "exponent", 0, 1.5, 0.01, FP.speed.b]],
+    f: (v, q) => Math.pow(Math.max(v, 0) / q.v0, q.b)},
+  exp: {label: "Exponential", used: "used for walking distance", xt: "Metres", log: false, x: [0, 2000, 400],
+    p: [["d0", "plateau (m)", 0, 400, 1, 114.8], ["s", "decay scale (m)", 100, 2500, 1, FP.walk.scale]],
+    f: (d, q) => d <= q.d0 ? 1 : Math.exp(-(d - q.d0) / q.s)},
+};
+const yt = {elasticity: "Score", power: "Score", exp: "Score"};
+fillSelect("shape", Object.entries(SHAPES).map(([k, v]) => [k, v.label]), params.get("shape") || "elasticity", build);
+let cur = {};
+// sliders whose range crosses 1 (elasticities, exponent) give 70% of the track to 0-1, so values below 1 are easy to set
+const split = (a, b) => a < 1 && b > 1;
+const toVal = (pos, a, b, sp) => sp ? (pos <= 700 ? a + (1 - a) * pos / 700 : 1 + (b - 1) * (pos - 700) / 300) : a + (b - a) * pos / 1000;
+const toPos = (v, a, b, sp) => sp ? (v <= 1 ? 700 * (v - a) / (1 - a) : 700 + 300 * (v - 1) / (b - 1)) : 1000 * (v - a) / (b - a);
+function build() {
+  const sh = SHAPES[$("shape").value]; cur = {};
+  
+  $("sliders").innerHTML = sh.p.map(([k, l, a, b, st, v]) => { cur[k] = v; const sp = split(a, b);
+    return `<label style="color:var(--mut);display:flex;flex-direction:column;gap:4px"><span>${l} <span class="val" id="v_${k}" style="float:right">${fmt(v, st < 1 ? 2 : 0)}</span></span><input type="range" id="r_${k}" min="0" max="1000" step="1" value="${toPos(v, a, b, sp)}" style="width:100%"></label>`; }).join("");
+  sh.p.forEach(([k, , a, b, st]) => $("r_" + k).addEventListener("input", (e) => {
+    const v = toVal(+e.target.value, a, b, split(a, b)); cur[k] = st < 1 ? Math.round(v * 100) / 100 : Math.round(v / st) * st;
+    $("v_" + k).textContent = fmt(cur[k], st < 1 ? 2 : 0); draw(); }));
+  draw(true);
+}
+function draw(fresh) {
+  const key = $("shape").value, sh = SHAPES[key], [x0, x1, n] = sh.x;
+  const xs = [], ys = [];
+  for (let i = 0; i < n; i++) { const t = i / (n - 1);
+    const x = sh.log ? x0 * Math.pow(x1 / x0, t) : x0 + (x1 - x0) * t; xs.push(x); ys.push(sh.f(x, cur)); }
+  const fitted = {}; sh.p.forEach(([k, , , , , v]) => fitted[k] = v);
+  const ref = xs.map((x) => sh.f(x, fitted));
+  const yMax = key === "power" ? 1.6 : 1.05;
+  Plotly.react("plot", [
+    {x: xs, y: ref, mode: "lines", line: {color: "#666", width: 2, dash: "dot"}, name: "fitted"},
+    {x: xs, y: ys, mode: "lines", line: {color: "#1e90ff", width: 5}, name: "your values"}],
+    layout({xaxis: {title: sh.xt, type: sh.log ? "log" : "linear"}, yaxis: {title: yt[key], range: [0, yMax]},
+      margin: {t: 10, r: 20, l: 60, b: 50}, legend: {orientation: "h", y: 1.06, x: 1, xanchor: "right"}}), {displayModeBar: false, responsive: true});
+}
+build();
+</script></body></html>
