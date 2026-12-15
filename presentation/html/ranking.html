@@ -16,9 +16,9 @@ function draw() {
   const y = rows.map((r) => `${r.rank}. ${nm(r.city)}`);
   Plotly.react("plot", [
     {type: "bar", orientation: "h", x: rows.map((r) => r.mean_los), y, xaxis: "x", yaxis: "y", marker: {color: "#1e90ff"},
-      text: rows.map((r) => fmt(r.mean_los, 1)), textposition: "outside", textfont: {size: 16}, hovertemplate: "%{y}: LOS %{x:.1f}<extra></extra>"},
+      text: rows.map((r) => fmt(r.mean_los, 1)), textposition: "outside", cliponaxis: false, textfont: {size: 16}, hovertemplate: "%{y}: LOS %{x:.1f}<extra></extra>"},
     {type: "bar", orientation: "h", x: rows.map((r) => 100 * r.share), y, xaxis: "x2", yaxis: "y", marker: {color: "#ff9f40"},
-      text: rows.map((r) => pct(r.share, 1)), textposition: "outside", textfont: {size: 16}, hovertemplate: "%{y}: share %{x:.1f}%<extra></extra>"}],
+      text: rows.map((r) => pct(r.share, 1)), textposition: "outside", cliponaxis: false, textfont: {size: 16}, hovertemplate: "%{y}: share %{x:.1f}%<extra></extra>"}],
     layout({showlegend: false, bargap: 0.35,
       margin: {t: 34, r: 30, l: 170, b: 30},
       xaxis: {domain: [0, 0.47], range: [0, Math.max(...rows.map((r) => r.mean_los)) * 1.2], title: "", showgrid: false, showticklabels: false},

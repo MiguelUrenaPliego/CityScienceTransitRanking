@@ -53,3 +53,16 @@ function shareMap(city, sc) {
   const m = S.share_mapping[city], f = m.fit;
   return sc === "Fit" ? f : Object.assign({shape: f.shape, base: f.base}, m.literature);
 }
+
+// keep every Plotly plot matched to its box (the iframe can reach its final size after the first draw, e.g. on slow loads)
+(function () {
+  let t = null;
+  function fit() {
+    if (!window.Plotly) return;
+    document.querySelectorAll(".js-plotly-plot").forEach((g) => { try { Plotly.Plots.resize(g); } catch (e) {} });
+  }
+  function soon() { clearTimeout(t); t = setTimeout(fit, 60); }
+  window.addEventListener("resize", soon);
+  window.addEventListener("load", () => { [100, 400, 1000, 2500].forEach((ms) => setTimeout(fit, ms)); });
+  if (window.ResizeObserver) new ResizeObserver(soon).observe(document.documentElement);
+})();

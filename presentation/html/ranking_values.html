@@ -26,9 +26,9 @@ function draw() {
   $("unit").textContent = unit + (per === "1000" ? " per 1000 people" : " (total)") + (field === "o_value" ? "" : " · per year");
   const rv = rows.slice().reverse(), y = rv.map((r) => `${r.rank}. ${nm(r.city)}`);
   Plotly.react("plot", [
-    {type: "bar", orientation: "h", x: rv.map((r) => r.los), y, xaxis: "x", marker: {color: "#1e90ff"}, text: rv.map((r) => fmt(r.los, 1)), textposition: "outside",
+    {type: "bar", orientation: "h", x: rv.map((r) => r.los), y, xaxis: "x", marker: {color: "#1e90ff"}, text: rv.map((r) => fmt(r.los, 1)), textposition: "outside", cliponaxis: false,
       hovertemplate: "%{y}: LOS %{x:.1f}<extra></extra>"},
-    {type: "bar", orientation: "h", x: rv.map((r) => r.v), y, xaxis: "x2", marker: {color: "#3ddc97"}, text: rv.map((r) => si(r.v)), textposition: "outside",
+    {type: "bar", orientation: "h", x: rv.map((r) => r.v), y, xaxis: "x2", marker: {color: "#3ddc97"}, text: rv.map((r) => si(r.v)), textposition: "outside", cliponaxis: false,
       textfont: {size: 15}, hovertemplate: "%{y}: %{text}<extra></extra>", cliponaxis: false}],
     layout({showlegend: false, bargap: 0.35, margin: {t: 34, r: 40, l: 170, b: 20},
       xaxis: {domain: [0, 0.34], range: [0, Math.max(...rv.map((r) => r.los)) * 1.2], showgrid: false, showticklabels: false},

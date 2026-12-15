@@ -14,7 +14,7 @@ function draw() {
   const order = rankRows("metro", $("sc").value).map((r) => ({city: r.city, mean_los: r.los}));
   const rows = order.map((o, i) => ({rank: i + 1, c: o.city, los: o.mean_los, sh: S.published[o.city].metro, pr: share(ref / 100, shareMap(o.city, $("sc").value))})).reverse();
   const y = rows.map((r) => `${r.rank}. ${nm(r.c)}`);
-  const bar = (x, xa, col, txt) => ({type: "bar", orientation: "h", x, y, xaxis: xa, marker: {color: col}, text: txt, textposition: "outside", textfont: {size: 15}, cliponaxis: false, hoverinfo: "skip"});
+  const bar = (x, xa, col, txt) => ({type: "bar", orientation: "h", x, y, xaxis: xa, marker: {color: col}, text: txt, textposition: "outside", cliponaxis: false, textfont: {size: 15}, cliponaxis: false, hoverinfo: "skip"});
   const hd = (t, x, c) => ({text: `<b>${t}</b>`, x, y: 1.06, xref: "paper", yref: "paper", showarrow: false, font: {size: 17, color: c}});
   Plotly.react("plot", [bar(rows.map((r) => r.los), "x", "#1e90ff", rows.map((r) => fmt(r.los, 1))),
     bar(rows.map((r) => 100 * r.sh), "x2", "#ff9f40", rows.map((r) => pct(r.sh, 1))),
