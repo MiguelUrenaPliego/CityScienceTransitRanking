@@ -48,14 +48,14 @@ out["potential_dots"], out["potential"], out["correlation"] = dots, pot, cor
 out["columns"] = {k: {"category": v.get("category"), "info": v.get("info"), "unit": v.get("unit")}
                   for k, v in d["column_dictionary"].items() if k in need}
 
-# R2 of the transit share with level of service, + density, + census (held-out), per city and scoring: source_data/share_r2_stages.csv
-import csv
+# R2 of the transit share with level of service, + density, + census (held out): stats.json -> share_explained
 st = {}
-for r in csv.DictReader(open(root / "source_data" / "share_r2_stages.csv")):
-    f = lambda k: float(r[k])
-    st[r["city"]] = {"units": int(r["units"]), "density_census": f("density_census"),
-                     "Fit": [f("fit_los"), f("fit_los_density"), f("fit_los_density_census")],
-                     "Literature": [f("lit_los"), f("lit_los_density"), f("lit_los_density_census")]}
+for c, v in d.get("share_explained", {}).items():
+    S = v["scorings"]
+    g = lambda sc, k: S[sc][k]["r2_cv"]
+    st[c] = {"units": S["Fit"]["units"], "density_census": g("Fit", "density_census"),
+             "Fit": [g("Fit", "los"), g("Fit", "los_density"), g("Fit", "los_density_census")],
+             "Literature": [g("Literature", "los"), g("Literature", "los_density"), g("Literature", "los_density_census")]}
 out["r2_stages"] = st
 
 dst = root / "html" / "data" / "stats_slim.js"

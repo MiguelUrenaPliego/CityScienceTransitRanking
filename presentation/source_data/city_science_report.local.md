@@ -15,23 +15,42 @@ its name. Andorra has one municipality and no sub-municipal units, so some of it
 
 <!-- RESULTS:BEGIN (written by flex/assemble_stats_json.py; do not edit) -->
 
-Metro ranking by the top-bar level of service (people-weighted mean of the map's own level of service over the UN metro area; what the city page and the globe circles show), with the Fit and Literature scale numbers, the published and predicted transit share and R2 (the Scoring tab):
+There are exactly two level-of-service scorings, the same functions for every city: Fit (curves estimated from the cities' transit shares; the default of the maps) and Literature (published curves, not fitted). The level of service of a city is the people-weighted mean over its UN metro area (the number in the top bar of the city page, the circles of the globe and the metro ranking use the Fit one). Ranked by the Fit scoring:
 
 (Shanghai's row is from its previous build until its new map is finished; rerun this script then.)
 
-| # | City | Top bar LOS | Fit-scale LOS | Literature-scale LOS | Published share % | Fit share % | R2 Fit | R2 Literature | R2 census only | Network value (M USD PPP) |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | concepcion | 78.30 | 35.1 | 73.8 | 46.8 | 46.8 | 0.73 | 0.74 | - | 254 |
-| 2 | shanghai | 74.50 | 34.0 | 64.9 | 41.6 | 33.0 | 0.58 | 0.46 | - | 223081 |
-| 3 | taipei | 70.81 | 32.6 | 67.5 | 31.0 | 31.0 | 0.59 | 0.44 | - | 64224 |
-| 4 | gipuzkoa | 70.38 | 30.3 | 65.7 | 19.8 | 19.8 | 0.77 | 0.51 | - | 7614 |
-| 5 | hamburg | 69.05 | 32.6 | 64.2 | 18.3 | 18.3 | 0.93 | 0.69 | - | 226369 |
-| 6 | guadalajara | 68.53 | 29.3 | 64.8 | 43.4 | 43.4 | 0.47 | 0.50 | - | 14869 |
-| 7 | beerseba | 62.80 | 24.5 | 60.3 | 22.4 | 22.4 | 0.60 | 0.46 | - | 2789 |
-| 8 | toronto | 61.98 | 24.7 | 59.6 | 14.2 | 14.2 | 0.58 | 0.47 | - | 178749 |
-| 9 | san_francisco | 50.50 | 15.2 | 48.5 | 11.6 | 11.6 | 0.53 | 0.22 | - | 764673 |
-| 10 | boston | 48.66 | 22.3 | 52.1 | 16.8 | 16.8 | 0.76 | 0.63 | - | 254078 |
-| 11 | andorra | 42.49 | 10.1 | 47.9 | 4.7 | 4.7 | 0.50 | 0.33 | - | 40 |
+| # | City | Level of service Fit | Level of service Literature | Published share % | Fit share % | R2 Fit | R2 Literature | Network value (M USD PPP) |
+|---|---|---|---|---|---|---|---|---|
+| 1 | concepcion | 33.27 | 71.7 | 46.8 | 46.8 | 0.73 | 0.74 | 254 |
+| 2 | hamburg | 31.21 | 62.6 | 18.3 | 18.3 | 0.93 | 0.69 | 226369 |
+| 3 | taipei | 29.88 | 64.6 | 31.0 | 31.0 | 0.59 | 0.44 | 64224 |
+| 4 | gipuzkoa | 29.04 | 64.1 | 19.8 | 19.8 | 0.77 | 0.51 | 7614 |
+| 5 | shanghai | 28.48 | 58.3 | 41.6 | 33.0 | 0.58 | 0.46 | 223081 |
+| 6 | guadalajara | 28.31 | 62.7 | 43.4 | 43.4 | 0.47 | 0.50 | 14869 |
+| 7 | beerseba | 22.63 | 57.2 | 22.4 | 22.4 | 0.60 | 0.46 | 2789 |
+| 8 | toronto | 21.74 | 55.6 | 14.2 | 14.2 | 0.58 | 0.47 | 178749 |
+| 9 | boston | 17.43 | 42.4 | 16.8 | 16.8 | 0.76 | 0.63 | 254078 |
+| 10 | san_francisco | 13.54 | 43.8 | 11.6 | 11.6 | 0.53 | 0.22 | 764673 |
+| 11 | andorra | 8.27 | 38.4 | 4.7 | 4.7 | 0.50 | 0.33 | 40 |
+
+### Transit share explained per city (weighted R2, out of fold over 5 spatial folds)
+
+Units: the outcome units of the fit (merged into the official coarser areas where the fit does so). Models are weighted least squares on the transit share; level of service (Fit or Literature scoring) and log density enter with their square; census = the 5 controls most correlated with the share (chosen inside each training fold, from the 13 census controls of the fit data). Level of service is the people-weighted mean of the unit's cells. Cities with very few units (Andorra) give negative values: the model is worse than the mean there. Concepcion and Guadalajara need class controls to show the effect of service (the fit uses them), so the level-of-service-alone value is low there. Shanghai has no fit units in the current build.
+
+| City | Units | Density + census | LOS Fit | LOS Fit + density | LOS Fit + density + census | LOS Literature | LOS Literature + density | LOS Literature + density + census |
+|---|---|---|---|---|---|---|---|---|
+| hamburg | 20 | 0.77 | 0.93 | 0.93 | 0.83 | 0.92 | 0.91 | 0.84 |
+| boston | 1027 | 0.54 | 0.74 | 0.75 | 0.74 | 0.72 | 0.73 | 0.73 |
+| gipuzkoa | 24 | 0.39 | 0.71 | 0.69 | 0.45 | 0.71 | 0.68 | 0.47 |
+| toronto | 158 | 0.68 | 0.54 | 0.60 | 0.77 | 0.52 | 0.59 | 0.75 |
+| san_francisco | 1490 | 0.63 | 0.54 | 0.57 | 0.69 | 0.34 | 0.49 | 0.66 |
+| beerseba | 30 | 0.64 | 0.30 | 0.27 | 0.60 | 0.35 | 0.34 | 0.60 |
+| taipei | 19 | 0.69 | 0.09 | 0.56 | 0.73 | -0.17 | 0.52 | 0.71 |
+| concepcion | 545 | 0.83 | 0.07 | 0.07 | 0.83 | 0.08 | 0.08 | 0.83 |
+| guadalajara | 70 | 0.37 | -0.06 | -0.08 | 0.38 | 0.07 | -0.04 | 0.45 |
+| andorra | 7 | -0.88 | -0.63 | -0.94 | -1.93 | -0.87 | -1.35 | -2.28 |
+
+In-sample R2 and the 5 census columns of each city are in `stats.json` -> `share_explained.<city>`.
 
 <!-- RESULTS:END -->
 
@@ -155,8 +174,8 @@ The Fit curves are estimated from the transit-share data only (no literature pri
 The Custom score of the map edits `curve_specs` (kinds: walk exp / lomax / gauss, speed power / linear / none, headway pieces) with the same formulas (`transitlos.flex.curve_specs`, `score.js FlexCurves`).
 
 **There are exactly two level-of-service scorings, Fit and Literature; each is one function used for every city.** Nothing else (no third "map default" score) is shown: the top bar of a city page, the globe circles and the metro ranking all show the level of service of the chosen scoring, Fit by default.
-* The city numbers to use in ranking plots are in `stats.json` -> `level_of_service_by_city.<city>.Fit` and `.Literature`: the population-weighted mean of the cells' level of service over the UN metro area at resolution 9, base scenario, read from the page itself (`flex/topbar_values.py`; also in `ranking.levels.metro[].mean_population` for Fit).
-* The numbers computed offline (`cities.<city>.scorings.<Fit|Literature>.<area>.mean_los`, `scoring_tab_rows[].los_fit / los_literature`) come from other code paths (stats grid, Scoring tab) and can differ from the page's numbers by a few points; do not mix them with the page numbers in one plot. The reason for the difference is not yet established.
+* The city numbers to use in ranking plots are in `stats.json` -> `level_of_service_by_city.<city>.Fit` and `.Literature`: the population-weighted mean of the cells' level of service over the UN metro area at resolution 9, base scenario. They are identical to `cities.<city>.scorings.<Fit|Literature>.metro.mean_los` and to the number the city page shows in its top bar for the chosen scoring (checked on the pages for 7 cities). Fit values are also in `ranking.levels.metro[].mean_population`.
+* The Scoring-tab rows (`scoring_tab_rows[].los_fit / los_literature`, e.g. Boston 22.3 / 52.1) come from a different code path (the Scoring tab of the page) and are NOT the same numbers; do not mix them with the ones above in one plot. Why they differ is not established.
 The area mean is always the **population-weighted mean of the cells' LOS** (`sum(people * LOS) / sum(people)`); the median is the weighted median. It follows the Area selector (metro, official, municipality, core), the weight column and the mean/median setting of the Ranking tab.
 
 ## 8b. How the combinations of mode, headway, speed and distance are computed and stored
