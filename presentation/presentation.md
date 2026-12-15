@@ -369,8 +369,9 @@ $$
 Miguel Ureña Pliego
 Contact: miguelup@mit.edu
 
-Presentation: [miguelurenapliego.github.io/CityScienceTransitRanking](https://miguelurenapliego.github.io/CityScienceTransitRanking/)
 Github: [MiguelUrenaPliego](https://github.com/MiguelUrenaPliego)
 LinkedIn: [miguel-urena-pliego](https://www.linkedin.com/in/miguel-urena-pliego)
 
 </div>
+
+<div style="position:absolute; left:80px; top:520px; text-align:left; font-size:0.9em;"><p style="text-align:left; margin:0;">Presentation:<br><a href="https://miguelurenapliego.github.io/CityScienceTransitRanking/">miguelurenapliego.github.io/CityScienceTransitRanking</a></p></div>
